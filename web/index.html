@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folio — DeepLabV3 Semantic Document Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="?tab=scanner" class="brand-wordmark">Folio</a>
+        <span class="brand-meta">Semantic Document Segmentation &amp; Data Pipeline</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Workspace Sections" role="tablist">
+        <button type="button" class="nav-tab" role="tab" data-tab="scanner" aria-selected="true">Scanner</button>
+        <button type="button" class="nav-tab" role="tab" data-tab="pipeline" aria-selected="false">Pipeline &amp; Stages</button>
+        <button type="button" class="nav-tab" role="tab" data-tab="architecture" aria-selected="false">Architecture &amp; Source</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="top-download-btn" class="btn btn-primary" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download Scan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell space-y-6">
+    <div class="workspace-header">
+      <div>
+        <h1 class="page-title">Semantic Document Segmentation &amp; Rectification</h1>
+        <p class="page-subtitle">Stateless PyTorch DeepLabV3 scanner processing the current document image in memory without storing files.</p>
+      </div>
+      <div class="meta-inline" id="header-runtime-meta">Device: CPU · Input 384×384 · In-Memory Processing</div>
+    </div>
+
+    <div id="global-error" class="alert-error" role="alert" hidden>
+      <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span id="global-error-text"></span>
+    </div>
+
+    <!-- TAB 1: SCANNER -->
+    <section id="panel-scanner" class="tab-panel space-y-6" role="tabpanel" aria-label="Scanner">
+      <div class="kpi-strip" aria-label="Current Image Telemetry">
+        <div class="kpi-cell">
+          <p class="kpi-label">Backbone Model</p>
+          <div class="kpi-value" id="kpi-model-name">MobileNetV3-Large</div>
+          <div class="kpi-sub" id="kpi-model-meta">11.02M params · 42.28 MB checkpoint</div>
+        </div>
+        <div class="kpi-cell">
+          <p class="kpi-label">Inference Latency</p>
+          <div class="kpi-value" id="kpi-latency">-- ms</div>
+          <div class="kpi-sub" id="kpi-latency-sub">Awaiting image upload</div>
+        </div>
+        <div class="kpi-cell">
+          <p class="kpi-label">Document Coverage</p>
+          <div class="kpi-value" id="kpi-coverage">-- %</div>
+          <div class="kpi-sub" id="kpi-dims-sub">Output: -- × -- px</div>
+        </div>
+        <div class="kpi-cell">
+          <p class="kpi-label">Corner Geometry</p>
+          <div class="kpi-value" id="kpi-geometry">No Image Loaded</div>
+          <div class="kpi-sub" id="kpi-geometry-sub">approxPolyDP · TL TR BR BL</div>
+        </div>
+      </div>
+
+      <div class="workspace-split">
+        <!-- Left 280px Control Rail -->
+        <aside class="sidebar" aria-label="Scanner Controls">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Source Document Image</h2>
+            </div>
+            <div class="card-body">
+              <div id="dropzone" class="dropzone">
+                <svg class="icon-lg" style="color: var(--zinc-500);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p class="dropzone-hint">Drop JPG, PNG, or WEBP document photo here</p>
+                <input type="file" id="file-input" class="sr-only" accept="image/png,image/jpeg,image/webp,image/bmp">
+                <div class="dropzone-actions">
+                  <button type="button" id="select-file-btn" class="btn btn-primary btn-sm" style="flex:1;">Select Image</button>
+                  <button type="button" id="clear-image-btn" class="btn btn-secondary btn-sm" title="Clear current image" disabled>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <div class="file-meta-box">
+                <span class="file-meta-name" id="active-file-name">No image loaded</span>
+                <span class="file-meta-detail" id="active-file-meta">Select or drop an image to inspect</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Segmentation Parameters</h2>
+            </div>
+            <div class="card-body">
+              <fieldset class="fieldset-group">
+                <legend class="fieldset-legend">Inference Resolution</legend>
+                <div class="segmented segmented-2" id="resolution-selector">
+                  <button type="button" class="seg-btn" data-size="384" aria-pressed="true">384 × 384 px</button>
+                  <button type="button" class="seg-btn" data-size="512" aria-pressed="false">512 × 512 px</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset-group">
+                <legend class="fieldset-legend">Post-Processing Filter</legend>
+                <div class="segmented segmented-3" id="enhance-selector">
+                  <button type="button" class="seg-btn" data-enhance="original" aria-pressed="true">Original</button>
+                  <button type="button" class="seg-btn" data-enhance="clahe" aria-pressed="false">CLAHE</button>
+                  <button type="button" class="seg-btn" data-enhance="bw_adaptive" aria-pressed="false">B&amp;W Scan</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset-group">
+                <legend class="fieldset-legend">Out-of-Frame Buffer</legend>
+                <div class="segmented segmented-2" id="buffer-selector">
+                  <button type="button" class="seg-btn" data-buffer="10" aria-pressed="true">10 px</button>
+                  <button type="button" class="seg-btn" data-buffer="24" aria-pressed="false">24 px</button>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Fluid Content Viewport -->
+        <div class="viewport">
+          <div class="card" id="scan-viewport-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Visual Inspection</h2>
+                <p class="card-subtitle" id="inspection-subtitle">Upload a document photograph to inspect segmentation and rectified output.</p>
+              </div>
+              <div class="toolbar-group">
+                <div class="segmented segmented-4" id="view-mode-selector" role="group" aria-label="Inspection View Mode">
+                  <button type="button" class="seg-btn" data-view="compare" aria-pressed="true">Side-by-Side</button>
+                  <button type="button" class="seg-btn" data-view="mask" aria-pressed="false">Semantic Mask</button>
+                  <button type="button" class="seg-btn" data-view="corners" aria-pressed="false">Corners &amp; Edges</button>
+                  <button type="button" class="seg-btn" data-view="grid" aria-pressed="false">4-Stage Grid</button>
+                </div>
+                <button type="button" id="rerun-btn" class="btn btn-secondary btn-sm" disabled>Run Scan</button>
+              </div>
+            </div>
+            <div class="card-body" id="visual-stage-container">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Geometric Homography &amp; Corner Audit</h2>
+                <p class="card-subtitle">Ordered quadrilateral vertices mapped via 3×3 perspective transform matrix H.</p>
+              </div>
+              <span class="meta-inline" id="audit-summary-line">Method: -- · Interpolation: INTER_LANCZOS4</span>
+            </div>
+            <div class="card-body">
+              <div class="audit-grid">
+                <div class="table-wrap" style="border: 1px solid var(--zinc-200); border-radius: var(--radius-md);">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Vertex</th>
+                        <th class="num">Source X</th>
+                        <th class="num">Source Y</th>
+                        <th class="num">Dest X</th>
+                        <th class="num">Dest Y</th>
+                      </tr>
+                    </thead>
+                    <tbody id="corners-tbody">
+                      <tr><td colspan="5" style="color: var(--zinc-500);">Upload a document image to compute corner coordinates.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="terminal-box">
+                  <div class="terminal-head">
+                    <span class="terminal-title">Perspective Matrix H (3×3)</span>
+                    <button type="button" id="copy-matrix-btn" class="terminal-btn" disabled>
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <span id="copy-matrix-label">Copy Matrix</span>
+                    </button>
+                  </div>
+                  <pre class="terminal-code" id="homography-pre">[ Awaiting scan ]</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PIPELINE & STAGES -->
+    <section id="panel-pipeline" class="tab-panel space-y-6" role="tabpanel" aria-label="Pipeline & Stages" hidden>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Five-Stage Computer Vision Pipeline</h2>
+            <p class="card-subtitle" id="pipeline-active-caption">Upload an image in the Scanner tab to inspect live intermediate pipeline stages.</p>
+          </div>
+          <span class="meta-inline">PyTorch DeepLabV3 + OpenCV Geometry</span>
+        </div>
+      </div>
+
+      <div class="pipeline-list" id="pipeline-steps-container">
+        <!-- Populated dynamically from active scan result -->
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHITECTURE & SOURCE -->
+    <section id="panel-architecture" class="tab-panel space-y-6" role="tabpanel" aria-label="Architecture & Source" hidden>
+      <div class="academic-banner">
+        <div>
+          <p class="academic-kicker">CLEAN ARCHITECTURE · SEMANTIC SEGMENTATION · DATA ENGINEERING ETL</p>
+          <h2 class="card-title" style="font-size: 18px;">System Architecture &amp; Pipeline Specification</h2>
+          <p class="page-subtitle" style="max-width: 780px;">
+            Folio decouples projective geometry and segmentation contracts from PyTorch runtime adapters, FastAPI serving, and deterministic Bronze-to-Gold batch data ingestion pipelines.
+          </p>
+        </div>
+        <div class="meta-inline" style="text-align: right;">
+          <div>Classes: 2 (Background, Document)</div>
+          <div>Input Tensor: 3 × 384 × 384</div>
+          <div>Loss: BCE + (1 − IoU)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Clean Architecture Layers (5 Modules)</h2>
+            <p class="card-subtitle">Dependency-inverted package topology separating core domain logic from ML runtimes, ETL workflows, and delivery interfaces.</p>
+          </div>
+          <div class="search-wrap">
+            <label for="layer-search" class="sr-only">Filter architecture layers</label>
+            <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="layer-search" class="search-input" placeholder="Filter layer or module...">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num" style="width: 48px;">#</th>
+                <th>Layer</th>
+                <th>Package Path</th>
+                <th>Engineering Responsibility</th>
+              </tr>
+            </thead>
+            <tbody id="layers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Project Source Explorer</h2>
+            <p class="card-subtitle" id="source-meta-line">Domain geometry, batch ETL pipelines, PyTorch adapters, data quality gates, and FastAPI routes.</p>
+          </div>
+          <button type="button" id="copy-source-btn" class="btn btn-secondary btn-sm">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copy-source-label">Copy Source</span>
+          </button>
+        </div>
+        <div class="explorer-split">
+          <div class="explorer-tree" id="source-file-tree"></div>
+          <div class="code-viewer-wrap" id="source-code-viewer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Folio — Open-Source Semantic Document Scanner &amp; Data Ingestion Pipeline · MIT License</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
