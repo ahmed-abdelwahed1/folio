@@ -1,0 +1,30 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Testing & tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local data engineering outputs & scratch artifacts
+outputs/
+data/
+DOCUMENTS/
+final_set/
+document_dataset_resized/
+background_images/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
