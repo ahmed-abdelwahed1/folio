@@ -75,16 +75,3 @@ class ScanResponse(BaseModel):
     out_of_frame_padded: bool
     corner_method: str
     images: ScanImagesPayload
-
-
-class SourceFileEntry(BaseModel):
-    path: str
-    layer: str
-    lines: int
-    content: str
-
-
-class SourceExplorerResponse(BaseModel):
-    file_count: int
-    total_lines: int
-    files: list[SourceFileEntry]

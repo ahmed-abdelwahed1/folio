@@ -20,7 +20,6 @@
       <nav class="nav-tabs" aria-label="Workspace Sections" role="tablist">
         <button type="button" class="nav-tab" role="tab" data-tab="scanner" aria-selected="true">Scanner</button>
         <button type="button" class="nav-tab" role="tab" data-tab="pipeline" aria-selected="false">Pipeline &amp; Stages</button>
-        <button type="button" class="nav-tab" role="tab" data-tab="architecture" aria-selected="false">Architecture &amp; Source</button>
       </nav>
 
       <div class="topbar-actions">
@@ -231,74 +230,6 @@
 
       <div class="pipeline-list" id="pipeline-steps-container">
         <!-- Populated dynamically from active scan result -->
-      </div>
-    </section>
-
-    <!-- TAB 3: ARCHITECTURE & SOURCE -->
-    <section id="panel-architecture" class="tab-panel space-y-6" role="tabpanel" aria-label="Architecture & Source" hidden>
-      <div class="academic-banner">
-        <div>
-          <p class="academic-kicker">CLEAN ARCHITECTURE · SEMANTIC SEGMENTATION · DATA ENGINEERING ETL</p>
-          <h2 class="card-title" style="font-size: 18px;">System Architecture &amp; Pipeline Specification</h2>
-          <p class="page-subtitle" style="max-width: 780px;">
-            Folio decouples projective geometry and segmentation contracts from PyTorch runtime adapters, FastAPI serving, and deterministic Bronze-to-Gold batch data ingestion pipelines.
-          </p>
-        </div>
-        <div class="meta-inline" style="text-align: right;">
-          <div>Classes: 2 (Background, Document)</div>
-          <div>Input Tensor: 3 × 384 × 384</div>
-          <div>Loss: BCE + (1 − IoU)</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Clean Architecture Layers (5 Modules)</h2>
-            <p class="card-subtitle">Dependency-inverted package topology separating core domain logic from ML runtimes, ETL workflows, and delivery interfaces.</p>
-          </div>
-          <div class="search-wrap">
-            <label for="layer-search" class="sr-only">Filter architecture layers</label>
-            <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="search" id="layer-search" class="search-input" placeholder="Filter layer or module...">
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th class="num" style="width: 48px;">#</th>
-                <th>Layer</th>
-                <th>Package Path</th>
-                <th>Engineering Responsibility</th>
-              </tr>
-            </thead>
-            <tbody id="layers-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Project Source Explorer</h2>
-            <p class="card-subtitle" id="source-meta-line">Domain geometry, batch ETL pipelines, PyTorch adapters, data quality gates, and FastAPI routes.</p>
-          </div>
-          <button type="button" id="copy-source-btn" class="btn btn-secondary btn-sm">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span id="copy-source-label">Copy Source</span>
-          </button>
-        </div>
-        <div class="explorer-split">
-          <div class="explorer-tree" id="source-file-tree"></div>
-          <div class="code-viewer-wrap" id="source-code-viewer"></div>
-        </div>
       </div>
     </section>
   </main>

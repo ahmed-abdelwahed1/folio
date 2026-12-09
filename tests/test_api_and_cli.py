@@ -15,11 +15,13 @@ TEST_IMAGES_DIR = PROJECT_ROOT / "test_images"
 
 FORBIDDEN_UI_MARKERS = [
     "Academic Info",
+    "Architecture &amp; Source",
     "Team Roster",
     "Team Leader",
     "Student Full Name",
     "team-tbody",
     "panel-academic",
+    "panel-architecture",
 ]
 
 
@@ -29,9 +31,9 @@ def test_http_endpoints_and_ui_privacy() -> None:
     root_resp = client.get("/")
     assert root_resp.status_code == 200
     assert "Folio" in root_resp.text
-    assert "Architecture &amp; Source" in root_resp.text
+    assert "Pipeline &amp; Stages" in root_resp.text
     for marker in FORBIDDEN_UI_MARKERS:
-        assert marker.lower() not in root_resp.text.lower(), f"Found legacy UI marker '{marker}'!"
+        assert marker.lower() not in root_resp.text.lower(), f"Found removed UI marker '{marker}'!"
 
     health_resp = client.get("/health")
     assert health_resp.status_code == 200
@@ -69,11 +71,7 @@ def test_http_endpoints_and_ui_privacy() -> None:
         data={"image_size": "384"},
     )
     assert bad_resp.status_code == 400
-
-    src_resp = client.get("/api/source")
-    assert src_resp.status_code == 200
-    src_data = src_resp.json()
-    assert src_data["file_count"] >= 8
+    assert client.get("/api/source").status_code == 404
 
 
 def test_cli_single_scan_command(tmp_path: Path, capsys) -> None:

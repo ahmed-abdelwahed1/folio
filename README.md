@@ -1,10 +1,9 @@
 # Folio
-
-**Semantic Document Segmentation, Perspective Rectification, and Batch Data Ingestion Engine**
-
-Folio is an open-source computer vision and data engineering platform built with PyTorch DeepLabV3, OpenCV projective geometry, and FastAPI. Originally developed during university Computer Vision coursework and re-architected around Clean Architecture and production data engineering patterns, Folio transforms raw, skewed, or partially out-of-frame document photographs into rectified, audit-ready digital assets through both a stateless web workbench and a deterministic batch ETL CLI.
+## Semantic Document Segmentation, Perspective Rectification, and Batch Data Ingestion Engine
 
 ![Folio Web Workbench Preview](docs/assets/workbench-preview.png)
+
+Folio is an open-source computer vision and data engineering platform built with PyTorch DeepLabV3, OpenCV projective geometry, and FastAPI. Originally developed during university Computer Vision coursework and re-architected around Clean Architecture and production data engineering patterns, Folio transforms raw, skewed, or partially out-of-frame document photographs into rectified, audit-ready digital assets through both a stateless web workbench and a deterministic batch ETL CLI.
 
 ---
 
@@ -162,7 +161,7 @@ folio/
 │           ├── cli.py                      # Unified CLI (`serve`, `scan`, `batch-ingest`, `validate-dataset`, `split-dataset`)
 │           └── http/
 │               ├── app.py                  # FastAPI application factory
-│               ├── routes.py               # `/`, `/health`, `/api/info`, `/api/scan`, `/api/source`
+│               ├── routes.py               # `/`, `/health`, `/api/info`, `/api/scan`
 │               └── schemas.py              # Pydantic request/response contracts
 ├── web/                                    # Stateless HTML/CSS/JS workbench UI
 ├── docs/
@@ -287,7 +286,6 @@ pytest -v
 | `/health` | `GET` | Liveness check returning service status, device, model availability, and version |
 | `/api/info` | `GET` | Returns system architecture layers, runtime device, and model metadata |
 | `/api/scan` | `POST` | Multipart upload (`file`, `image_size`, `enhance_mode`, `buffer_px`) returning base64 stage images, corner coordinates, homography matrix, and latency telemetry |
-| `/api/source` | `GET` | Returns curated source modules grouped by Clean Architecture layer |
 
 ### Configuration via Environment Variables
 

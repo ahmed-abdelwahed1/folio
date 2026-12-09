@@ -10,8 +10,6 @@
     viewMode: "compare",
     info: null,
     lastScan: null,
-    sourceData: null,
-    activeSourcePath: null,
     isScanning: false,
   };
 
@@ -20,7 +18,6 @@
     panels: {
       scanner: document.getElementById("panel-scanner"),
       pipeline: document.getElementById("panel-pipeline"),
-      architecture: document.getElementById("panel-architecture"),
     },
     globalError: document.getElementById("global-error"),
     globalErrorText: document.getElementById("global-error-text"),
@@ -60,14 +57,6 @@
 
     pipelineActiveCaption: document.getElementById("pipeline-active-caption"),
     pipelineStepsContainer: document.getElementById("pipeline-steps-container"),
-
-    layerSearch: document.getElementById("layer-search"),
-    layersTbody: document.getElementById("layers-tbody"),
-    sourceMetaLine: document.getElementById("source-meta-line"),
-    sourceFileTree: document.getElementById("source-file-tree"),
-    sourceCodeViewer: document.getElementById("source-code-viewer"),
-    copySourceBtn: document.getElementById("copy-source-btn"),
-    copySourceLabel: document.getElementById("copy-source-label"),
   };
 
   function showError(message) {
@@ -409,70 +398,6 @@
       .join("");
   }
 
-  function renderArchitectureTable(filterQuery = "") {
-    const layers = state.info?.system?.pipeline_layers || [];
-    const q = filterQuery.trim().toLowerCase();
-    const filtered = q
-      ? layers.filter(
-          (item) =>
-            item.layer.toLowerCase().includes(q) ||
-            item.module.toLowerCase().includes(q) ||
-            item.responsibility.toLowerCase().includes(q)
-        )
-      : layers;
-
-    if (filtered.length === 0) {
-      els.layersTbody.innerHTML = `<tr><td colspan="4" style="color:var(--zinc-500);">No architecture layers match "${escapeHtml(filterQuery)}".</td></tr>`;
-      return;
-    }
-
-    els.layersTbody.innerHTML = filtered
-      .map(
-        (item, idx) => `
-        <tr>
-          <td class="num">${idx + 1}</td>
-          <td style="font-weight:600; color:var(--zinc-950);">${escapeHtml(item.layer)}</td>
-          <td><span class="font-mono" style="font-weight:500;">${escapeHtml(item.module)}</span></td>
-          <td style="color:var(--zinc-700);">${escapeHtml(item.responsibility)}</td>
-        </tr>
-      `
-      )
-      .join("");
-  }
-
-  function renderSourceExplorer() {
-    if (!state.sourceData || !state.sourceData.files.length) return;
-    const files = state.sourceData.files;
-    if (!state.activeSourcePath) {
-      state.activeSourcePath = files[0].path;
-    }
-
-    els.sourceMetaLine.textContent = `${state.sourceData.file_count} files · ${state.sourceData.total_lines} lines · Python / PyTorch / FastAPI`;
-
-    els.sourceFileTree.innerHTML = "";
-    files.forEach((f) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "explorer-file-btn";
-      btn.setAttribute("aria-pressed", String(f.path === state.activeSourcePath));
-      btn.innerHTML = `<span class="explorer-file-path">${escapeHtml(f.path)}</span><span class="explorer-file-lines">${f.lines}</span>`;
-      btn.addEventListener("click", () => {
-        state.activeSourcePath = f.path;
-        renderSourceExplorer();
-      });
-      els.sourceFileTree.appendChild(btn);
-    });
-
-    const activeFile = files.find((f) => f.path === state.activeSourcePath) || files[0];
-    const lines = activeFile.content.split(/\r?\n/);
-    els.sourceCodeViewer.innerHTML = lines
-      .map(
-        (line, idx) =>
-          `<div class="code-line"><span class="code-ln">${idx + 1}</span><span class="code-txt">${escapeHtml(line)}</span></div>`
-      )
-      .join("");
-  }
-
   async function runScan() {
     if (!state.uploadedFile || state.isScanning) return;
     state.isScanning = true;
@@ -595,7 +520,6 @@
 
     els.rerunBtn.addEventListener("click", runScan);
     els.topDownloadBtn.addEventListener("click", downloadActiveScan);
-    els.layerSearch.addEventListener("input", (e) => renderArchitectureTable(e.target.value));
 
     els.copyMatrixBtn.addEventListener("click", async () => {
       if (!state.lastScan) return;
@@ -604,18 +528,6 @@
         els.copyMatrixLabel.textContent = "Copied";
         setTimeout(() => {
           els.copyMatrixLabel.textContent = "Copy Matrix";
-        }, 1800);
-      } catch (_) {}
-    });
-
-    els.copySourceBtn.addEventListener("click", async () => {
-      const activeFile = state.sourceData?.files?.find((f) => f.path === state.activeSourcePath);
-      if (!activeFile) return;
-      try {
-        await navigator.clipboard.writeText(activeFile.content);
-        els.copySourceLabel.textContent = "Copied";
-        setTimeout(() => {
-          els.copySourceLabel.textContent = "Copy Source";
         }, 1800);
       } catch (_) {}
     });
@@ -644,16 +556,9 @@
     }
 
     try {
-      const [infoResp, sourceResp] = await Promise.all([
-        fetch("/api/info"),
-        fetch("/api/source"),
-      ]);
+      const infoResp = await fetch("/api/info");
       state.info = await infoResp.json();
-      state.sourceData = await sourceResp.json();
-
       updateSelectedModelKpi();
-      renderArchitectureTable();
-      renderSourceExplorer();
     } catch (err) {
       showError("Failed to initialize application metadata: " + err.message);
     }

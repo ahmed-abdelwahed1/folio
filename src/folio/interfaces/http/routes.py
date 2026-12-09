@@ -18,23 +18,8 @@ from folio.interfaces.http.schemas import (
     ModelInfoResponse,
     ScanImagesPayload,
     ScanResponse,
-    SourceExplorerResponse,
-    SourceFileEntry,
     SystemSpecResponse,
 )
-
-CURATED_SOURCE_FILES: list[tuple[str, str]] = [
-    ("src/folio/domain/entities.py", "Domain"),
-    ("src/folio/domain/geometry.py", "Domain"),
-    ("src/folio/domain/ports.py", "Domain"),
-    ("src/folio/application/scan_document.py", "Application"),
-    ("src/folio/application/batch_ingest.py", "Application"),
-    ("src/folio/infrastructure/pytorch/segmenter.py", "Infrastructure"),
-    ("src/folio/infrastructure/pytorch/loss_metrics.py", "Infrastructure"),
-    ("src/folio/data_pipeline/quality.py", "Data Pipeline"),
-    ("src/folio/data_pipeline/splitter.py", "Data Pipeline"),
-    ("src/folio/interfaces/http/routes.py", "Interfaces"),
-]
 
 ARCHITECTURE_LAYERS: list[dict[str, str]] = [
     {
@@ -188,30 +173,6 @@ def build_router(
                 contour_overlay=codec.encode_data_uri(res.contour_overlay_rgb, ext="jpg", max_side=1200),
                 scanned=codec.encode_data_uri(res.scanned_rgb, ext="png", max_side=1600),
             ),
-        )
-
-    @router.get("/api/source", response_model=SourceExplorerResponse)
-    def get_source_files() -> SourceExplorerResponse:
-        files: list[SourceFileEntry] = []
-        total_lines = 0
-        for rel_path, layer in CURATED_SOURCE_FILES:
-            abs_path = settings.project_root / rel_path
-            if abs_path.is_file():
-                content = abs_path.read_text(encoding="utf-8")
-                line_count = len(content.splitlines())
-                total_lines += line_count
-                files.append(
-                    SourceFileEntry(
-                        path=rel_path,
-                        layer=layer,
-                        lines=line_count,
-                        content=content,
-                    )
-                )
-        return SourceExplorerResponse(
-            file_count=len(files),
-            total_lines=total_lines,
-            files=files,
         )
 
     return router
