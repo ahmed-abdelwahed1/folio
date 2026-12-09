@@ -4,6 +4,8 @@
 
 Folio is an open-source computer vision and data engineering platform built with PyTorch DeepLabV3, OpenCV projective geometry, and FastAPI. Originally developed during university Computer Vision coursework and re-architected around Clean Architecture and production data engineering patterns, Folio transforms raw, skewed, or partially out-of-frame document photographs into rectified, audit-ready digital assets through both a stateless web workbench and a deterministic batch ETL CLI.
 
+![Folio Web Workbench Preview](docs/assets/workbench-preview.png)
+
 ---
 
 ## Key Engineering Highlights
@@ -164,7 +166,9 @@ folio/
 │               └── schemas.py              # Pydantic request/response contracts
 ├── web/                                    # Stateless HTML/CSS/JS workbench UI
 ├── docs/
-│   └── DATA_PIPELINE.md                    # Detailed Data Engineering schemas and ETL procedures
+│   ├── DATA_PIPELINE.md                    # Detailed Data Engineering schemas and ETL procedures
+│   └── assets/
+│       └── workbench-preview.png           # Web workbench screenshot embedded in README.md
 ├── notebooks/                              # Training & extraction experimentation notebooks
 ├── weights/                                # Pretrained DeepLabV3 MobileNetV3-Large weights (42.28 MB)
 ├── test_images/                            # Bundled evaluation fixtures (including out-of-frame corner case)
@@ -293,19 +297,6 @@ pytest -v
 | `FOLIO_WEB_DIR` | `./web` | Directory serving static workbench assets |
 | `FOLIO_PREFER_CUDA` | `false` | Enable CUDA inference when a GPU is available |
 | `FOLIO_MAX_UPLOAD_MB` | `20` | Maximum HTTP upload size in megabytes |
-
----
-
-## Background & Attribution
-
-Folio originated as a Computer Vision coursework project and was subsequently refactored into an open-source, Clean Architecture software and data engineering system. The PyTorch DeepLabV3 document segmentation formulation and synthetic dataset methodology are adapted from LearnOpenCV (`spmallick/learnopencv`): [Document-Scanner-Custom-Semantic-Segmentation-using-PyTorch-DeepLabV3](https://github.com/spmallick/learnopencv/tree/master/Document-Scanner-Custom-Semantic-Segmentation-using-PyTorch-DeepLabV3).
-
----
-
-## Author
-
-**Ahmed Shehata Said Abdelwahed**  
-GitHub: [ahmed-abdelwahed1](https://github.com/ahmed-abdelwahed1)
 
 ---
 
